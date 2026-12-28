@@ -4,8 +4,7 @@ A Mozilla Firefox add-on that automatically reveals unread tweets every set seco
 
 You may find a handful of options (including but not limited to the customisable conditions for the auto-refreshing procedure) through the Mozilla Firefox add-on's page (`about:addons`).
 
-PS. The add-on will only work with the new Twitter design, as per July 2019.
-PSS. Should you change the Twitter design in their Display settings, it is recommended that you refresh the page to re-initialise the add-on.
+PS. Should you change the Twitter design in their Display settings, it is recommended that you refresh the page to re-initialise the add-on.
 
 > Please read!
 >

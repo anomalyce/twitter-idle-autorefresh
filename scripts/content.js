@@ -16,15 +16,14 @@
                 refreshConditionScrollbar: 'top',
                 refreshConditionMouseMovement: false,
 
-                selectorFeed: 'main [data-testid=primaryColumn] section[role=region]',
-                selectorRefresh: 'h1[role=heading] a[role=link] > div:first-child',
-                selectorStatus: 'h1[role=heading] [href="/home"] svg',
+                selectorFeed: 'main section > h2 + div',
+                selectorStatus: '[data-app-frame-nav] [aria-label="X"] svg',
             }
         }
 
         /**
          * Initialise the add-on.
-         * 
+         *
          * @return void
          */
         constructor() {
@@ -36,11 +35,13 @@
             this.refreshing = false
             this.oldSceneryState = null
             this.scenery = this.resetScenery()
-            
+
             let settings = browser.storage.sync.get(null)
 
             settings.then((options) => {
                 addon.options = addon.getOptions(options)
+
+                addon.log(`Waiting for the feed selector '${addon.options.selectorFeed}' to match...`)
 
                 addon.twitterHasLoaded()
                     .then((data) => {
@@ -67,30 +68,23 @@
         twitterHasLoaded() {
             let addon = this
 
-            return new Promise((resolve, reject) => {
-                let observer = new MutationObserver((mutations, observer) => {
-                    mutations.forEach((mutation) => {
-                        if (! mutation.addedNodes) {
-                            return
-                        }
+            return new Promise((resolve) => {
+                let feed = document.querySelector(addon.options.selectorFeed)
 
-                        for (let i = 0; i < mutation.addedNodes.length; i++) {
-                            let node = mutation.addedNodes[i]
+                if (feed) {
+                    return resolve({ feed })
+                }
 
-                            if (node.matches(addon.options.selectorFeed)) {
-                                observer.disconnect()
-                                return resolve({ feed: node })
-                            }
-                        }
-                    })
+                let observer = new MutationObserver(() => {
+                    let feed = document.querySelector(addon.options.selectorFeed)
+
+                    if (feed) {
+                        observer.disconnect()
+                        resolve({ feed })
+                    }
                 })
 
-                observer.observe(document.documentElement, {
-                    childList: true,
-                    subtree: true,
-                    attributes: false,
-                    characterData: false,
-                })
+                observer.observe(document.documentElement, { childList: true, subtree: true })
             })
         }
 
@@ -103,7 +97,7 @@
          */
         monitorMouseMovement(addon, e) {
             if (this.options.refreshConditionMouseMovement) {
-                addon.forcePauseFor(5, `Mouse movement detected, pausing for 5 ticks...`)
+                addon.forcePauseFor(5, `Mouse movement detected, pausing for 2.5 seconds...`)
             }
         }
 
@@ -272,19 +266,37 @@
          * @return void
          */
         createIndicator() {
-            this.twitterLogo = document.querySelector(this.options.selectorStatus).parentNode
+            let logo = document.querySelector(this.options.selectorStatus)
+
+            if (! logo) {
+                return console.error(this.error(`Status selector '${this.options.selectorStatus}' matched nothing.`).message)
+            }
+
+            this.twitterLogo = logo.parentNode
 
             let indicator = this.twitterLogo.cloneNode('div')
             indicator.classList.add('twitter-idle-autorefresh-indicator')
-            indicator.innerHTML = `<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">
+            indicator.innerHTML = `<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
                 <path fill-rule="evenodd" clip-rule="evenodd" d="M96.0008 18.2366C92.4675 19.8022 88.6763 20.864 84.6929 21.3381C88.7602 18.9025 91.8736 15.0392 93.3492 10.4501C89.534 12.7056 85.3227 14.3434 80.8355 15.2312C77.2422 11.398 72.1312 9.01038 66.4622 9.01038C55.5862 9.01038 46.7679 17.8287 46.7679 28.6987C46.7679 30.2403 46.9418 31.7461 47.2778 33.1859C30.913 32.364 16.4018 24.5235 6.6896 12.6096C4.99188 15.5131 4.02607 18.8963 4.02607 22.5078C4.02607 29.3406 7.50545 35.3694 12.7845 38.8967C9.55706 38.7887 6.5216 37.9009 3.86419 36.4251V36.6711C3.86419 46.2093 10.6549 54.1698 19.6592 55.9815C18.0094 56.4254 16.2698 56.6714 14.4702 56.6714C13.1985 56.6714 11.9687 56.5454 10.7629 56.3054C13.2703 64.134 20.5411 69.8269 29.1555 69.9829C22.4187 75.262 13.9243 78.3994 4.69807 78.3994C3.10843 78.3994 1.54262 78.3034 0.000976562 78.1295C8.71737 83.7265 19.0654 86.9899 30.1873 86.9899C66.4145 86.9899 86.2168 56.9834 86.2168 30.9603L86.1508 28.4109C90.02 25.6512 93.3673 22.1839 96.0008 18.2366ZM55.7754 32.3125H52.1124H52V41.375L54.6843 38.9082C57.3143 42.5948 61.6262 45 66.5 45C73.895 45 79.9959 39.4646 80.8876 32.3125H77.2246C76.3618 37.4564 71.8886 41.375 66.5 41.375C62.6829 41.375 59.3225 39.4066 57.3831 36.4287L61.8618 32.3125H55.7754ZM52.1124 28.6875C53.0041 21.5354 59.105 16 66.5 16C71.43 16 75.7855 18.4596 78.4045 22.2205L81 19.625V28.6875H80.8876H77.2246H75.5625H71.9375L75.7873 24.8377C73.8769 21.7112 70.4313 19.625 66.5 19.625C61.1115 19.625 56.6382 23.5436 55.7755 28.6875H52.1124Z"/>
             </svg>`
 
-            this.twitterLogo.parentNode.appendChild(indicator)
-            this.indicator = document.querySelector('.twitter-idle-autorefresh-indicator')
+            this.twitterLogo.after(indicator)
+            this.indicator = indicator
 
             let icon = this.indicator.querySelector('svg')
             icon.classList = this.twitterLogo.querySelector('svg').classList
+            icon.classList.add('twitter-idle-autorefresh-icon')
+
+            if (! document.getElementById('twitter-idle-autorefresh-style')) {
+                let style = document.createElement('style')
+                style.id = 'twitter-idle-autorefresh-style'
+                style.textContent = `
+                    .twitter-idle-autorefresh-indicator { display: none !important; }
+                    html.twitter-idle-autorefresh-active .twitter-idle-autorefresh-indicator { display: flex !important; }
+                    html.twitter-idle-autorefresh-active :has(> :is(${this.options.selectorStatus}):not(.twitter-idle-autorefresh-icon)) { display: none !important; }
+                `
+                document.head.appendChild(style)
+            }
 
             this.indicateStatus()
         }
@@ -295,13 +307,24 @@
          * @return void
          */
         indicateStatus() {
-            if (this.isPaused() || ! this.options.settingLogoIndicator) {
-                this.indicator.style.display = 'none'
-                this.twitterLogo.style.display = 'flex'
-            } else {
-                this.twitterLogo.style.display = 'none'
-                this.indicator.style.display = 'flex'
+            if (this.indicator && ! (this.indicator.isConnected && this.twitterLogo.isConnected)) {
+                if (! document.querySelector(this.options.selectorStatus)) {
+                    return
+                }
+
+                this.indicator.remove()
+                this.indicator = null
+
+                return this.createIndicator()
             }
+
+            if (! this.indicator) {
+                return
+            }
+
+            let active = ! this.isPaused() && this.options.settingLogoIndicator
+
+            document.documentElement.classList.toggle('twitter-idle-autorefresh-active', active)
         }
 
         /**
@@ -311,6 +334,17 @@
          * @return object
          */
         getOptions(options) {
+            let outdated = [
+                'main [data-testid=primaryColumn] section[role=region]',
+                'h1[role=heading] [href="/home"] svg',
+            ]
+
+            for (let key of ['selectorFeed', 'selectorStatus']) {
+                if (! options[key] || outdated.includes(options[key])) {
+                    delete options[key]
+                }
+            }
+
             return Object.assign(this.DefaultOptions, options)
         }
 
@@ -336,7 +370,7 @@
          * @return \Error
          */
         error(message, refresh = false) {
-            let error = `[${this.Label} v${this.Version}]: ${message}`
+            let error = `[${this.Manifest.name} v${this.Manifest.version}]: ${message}`
 
             if (refresh) {
                 error += ' Please refresh the page to try again.'
@@ -373,8 +407,8 @@
         constructor(addon) {
             this.addon = addon
 
-            this.tick = 0
-            this.tickrate = 0.5 // 1 tick per 500ms (= 2 ticks per second)
+            this.lastRefresh = Date.now()
+            this.tickrate = 0.5 // Check conditions every 500ms
             this.detector = null
 
             const channels = this.initialiseEntities(this.Channels)
@@ -413,9 +447,9 @@
                 }
 
                 let object = conditions[i]
-                
+
                 object.setup(this.addon)
-                
+
                 result.push(object)
             }
 
@@ -430,11 +464,12 @@
          * @return void
          */
         watch(channels, conditions) {
-            this.addon.log(`Tweet watcher running at a tick rate of 1 per ${this.tickrate * 1000}ms.`)
+            this.addon.log(`Tweet watcher checking conditions every ${this.tickrate * 1000}ms.`)
 
             this.detector = setInterval(() => {
                 if (this.addon.pauseTicks > 0) {
                     this.addon.pauseTicks--
+                    this.lastRefresh = Date.now()
 
                     return this.addon.indicateStatus()
                 } else if (this.addon.pauseTicks === 0) {
@@ -446,10 +481,10 @@
 
                 // Exit out early if the addon hasn't been resumed by any conditions
                 if (this.addon.isPaused()) {
+                    this.lastRefresh = Date.now()
+
                     return this.addon.indicateStatus()
                 }
-
-                this.tick++
 
                 // Refresh the feed if the user specified time limit has passed
                 if (this.shouldRefreshFeed()) {
@@ -569,14 +604,14 @@
         }
 
         /**
-         * Check whether enough ticks has passed for us to force an update on the feeds.
+         * Check whether the refresh interval has passed since the last refresh or pause.
          *
          * @return boolean
          */
         shouldRefreshFeed() {
-            let frequency = this.addon.options.settingUpdatefrequency
+            let frequency = Math.max(Number(this.addon.options.settingUpdatefrequency) || 15, 1)
 
-            return this.tick % (frequency * (1 / this.tickrate)) === 0
+            return Date.now() - this.lastRefresh >= frequency * 1000
         }
 
         /**
@@ -586,11 +621,12 @@
          */
         async refreshFeed() {
             this.addon.isRefreshing(true)
+            this.lastRefresh = Date.now()
 
             let channel = this.addon.getSceneryChannel()
             let refresher = this.addon.getSceneryRefresher()
 
-            this.addon.log(`Refreshing channel '${channel}' at tick ${this.tick}.`)
+            this.addon.log(`Refreshing channel '${channel}' at ${new Date().toLocaleTimeString()}.`)
 
             sleep(50).then(() => {
                 refresher(this.addon)
@@ -603,7 +639,7 @@
     class Condition {
         constructor() {
             if (this.constructor === Condition) {
-                throw new TypeError('Abstract class "Condition" cannot be instantiated directly.'); 
+                throw new TypeError('Abstract class "Condition" cannot be instantiated directly.');
             }
         }
 
@@ -624,9 +660,12 @@
         }
 
         async refresh(addon) {
-            addon.log(`Refreshed 'ChannelHome'.`)
+            let shortcut = { key: '.', code: 'Period', keyCode: 190, which: 190, bubbles: true, cancelable: true }
 
-            document.querySelector(addon.options.selectorRefresh).click()
+            document.body.dispatchEvent(new KeyboardEvent('keydown', shortcut))
+            document.body.dispatchEvent(new KeyboardEvent('keyup', shortcut))
+
+            addon.log(`Refreshed 'ChannelHome'.`)
         }
     }
 
@@ -636,13 +675,16 @@
         }
 
         match() {
-            return document.title.match(/\(\@(.+)\)/)
+            let path = window.location.pathname.match(/^\/([A-Za-z0-9_]{1,15})(\/(with_replies|reposts|subs|media|likes|highlights|articles))?\/?$/)
+
+            return path !== null
+                && document.querySelector(`main a[href="/${path[1]}/following" i]`) !== null
         }
 
         async refresh(addon) {
             await sleep(500)
             window.scrollTo(0, 1500)
-            
+
             await sleep(50)
             window.scrollTo(0, 0)
 
@@ -662,7 +704,7 @@
         async refresh(addon) {
             await sleep(500)
             window.scrollTo(0, 500)
-            
+
             await sleep(50)
             window.scrollTo(0, 0)
 
@@ -682,7 +724,7 @@
         async refresh(addon) {
             await sleep(500)
             window.scrollTo(0, 500)
-            
+
             await sleep(50)
             window.scrollTo(0, 0)
 
@@ -702,7 +744,7 @@
         async refresh(addon) {
             await sleep(500)
             window.scrollTo(0, 500)
-            
+
             await sleep(50)
             window.scrollTo(0, 0)
 

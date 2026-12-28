@@ -356,6 +356,10 @@
     </style>
 
     <style type="text/css">
+        :root {
+            color-scheme: light dark;
+        }
+
         body {
             font-family: sans-serif;
             font-size: 90%;
@@ -374,7 +378,7 @@
         }
 
         .twitter-idle-autorefresh .main-fieldset > legend {
-            background-color: #fff;
+            background-color: Canvas;
             margin-left: -15px;
             font-weight: bold;
             padding: 0 15px;
@@ -385,7 +389,7 @@
         }
 
         .twitter-idle-autorefresh .sub-fieldset > legend {
-            background-color: #fff;
+            background-color: Canvas;
             font-weight: bold;
             margin-left: -8px;
             padding: 0 10px;
@@ -469,10 +473,39 @@
         .twitter-idle-autorefresh .experimental {
             color: maroon;
         }
+
+        .twitter-idle-autorefresh details > summary {
+            cursor: pointer;
+        }
+
+        .twitter-idle-autorefresh mark {
+            background-color: maroon;
+            color: white;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .twitter-idle-autorefresh blockquote {
+                background-color: #1c2b33;
+                color: #d4e4ea;
+            }
+
+            .twitter-idle-autorefresh blockquote a {
+                color: #d4e4ea;
+            }
+
+            .twitter-idle-autorefresh blockquote code {
+                background-color: rgba(0, 0, 0, .3);
+                color: #ff8a80;
+            }
+
+            .twitter-idle-autorefresh .experimental {
+                color: #ff8a80;
+            }
+        }
     </style>
 </head>
 <body>
-    
+
     <form class="twitter-idle-autorefresh">
         <fieldset class="browser-style main-fieldset">
             <legend class="browser-style">Twitter Idle AutoRefresh Settings</legend>
@@ -526,7 +559,7 @@
                     <div>
                         <label class="browser-style">
                             <input type="checkbox" id="refresh-channel-profile">
-                            User profiles <sup class="experimental">Experimental</sup>
+                            User profiles
                         </label>
                     </div>
 
@@ -555,7 +588,7 @@
                         <strong>Experimental</strong> &mdash; These channels were all requested, and until I can find a smoother way of loading new tweets under these channels, you'll have to settle for a choppy forced-scrolling method. It's not perfect, but it should be better than manually refreshing the page :-)
                     </div>
                 </div>
-                
+
                 <h3>Conditions</h3>
 
                 <div class="indent">
@@ -600,21 +633,7 @@
                     </p>
 
                     <div>
-                        <input type="text" placeholder="main [data-testid=primaryColumn] section[role=region]" id="selector-feed">
-                    </div>
-                </div>
-
-                <div class="selector-field">
-                    <label class="browser-style">
-                        Refresh Selector
-                    </label>
-
-                    <p class="description">
-                        The element that the extension should click on to fetch new tweets.
-                    </p>
-
-                    <div>
-                        <input type="text" placeholder="h1[role=heading] a[role=link] > div:first-child" id="selector-refresh">
+                        <input type="text" placeholder="main section > h2 + div" id="selector-feed">
                     </div>
                 </div>
 
@@ -628,7 +647,7 @@
                     </p>
 
                     <div>
-                        <input type="text" placeholder="h1[role=heading] [href='/home'] svg" id="selector-status">
+                        <input type="text" placeholder='[data-app-frame-nav] [aria-label="X"] svg' id="selector-status">
                     </div>
                 </div>
             </fieldset>
@@ -647,15 +666,31 @@
             </fieldset>
 
             <blockquote>
-                <h4>Please read!</h4>
+                <h4><mark>NEW:</mark> Since v1.5.0 and upwards</h4>
 
                 <p>
-                    As a privacy proponent myself, I would like to briefly state that this add-on will <strong>NEVER</strong> record any data whatsoever (e.g. browsing habits). It does however require the <code>storage</code> permission in order to save &amp; read the above user settings. It will also only activate on URLs matching <code>*://twitter.com/*</code> or <code>*://x.com/*</code>.
+                    In the interest of honesty, I would like to mention that AI was used to upgrade this extension to v1.5.0. I personally don't use this extension anymore and have no interest in spending any considerate amount of time on maintaining it, but recognise that some of you still do.
                 </p>
 
                 <p>
-                    The add-on is freely available on <a href="https://github.com/anomalyce/twitter-idle-autorefresh">GitHub</a> for full transparency.
+                    I do however stick by my original note below that none of your data will ever be recorded or shared from this extension. I have vetted the code that was generated from the AI, but as ever, the code is freely available on <a href="https://github.com/anomalyce/twitter-idle-autorefresh">GitHub</a> for full transparency.
                 </p>
+            </blockquote>
+
+            <blockquote>
+                <details>
+                    <summary>
+                        <strong>Privacy note</strong>
+                    </summary>
+
+                    <p>
+                        As a privacy proponent myself, I would like to briefly state that this add-on will <strong>NEVER</strong> record any data whatsoever (e.g. browsing habits). It does however require the <code>storage</code> permission in order to save &amp; read the above user settings. It will also only activate on URLs matching <code>*://twitter.com/*</code> or <code>*://x.com/*</code>.
+                    </p>
+
+                    <p>
+                        The add-on is freely available on <a href="https://github.com/anomalyce/twitter-idle-autorefresh">GitHub</a> for full transparency.
+                    </p>
+                </details>
             </blockquote>
 
             <button type="submit">Save</button>
