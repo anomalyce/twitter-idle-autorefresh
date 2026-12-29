@@ -19,8 +19,8 @@ document.addEventListener('DOMContentLoaded', () => {
         document.querySelector('#refresh-condition-scrollbar').value = fallback(options.refreshConditionScrollbar, 'top')
         document.querySelector('#refresh-user-mousemovement').checked = fallback(options.refreshConditionMouseMovement, false)
 
-        document.querySelector('#selector-feed').value = fallback(options.selectorFeed, 'main section > h2 + div')
-        document.querySelector('#selector-status').value = fallback(options.selectorStatus, '[data-app-frame-nav] [aria-label="X"] svg')
+        document.querySelector('#selector-feed').value = fallback(options.selectorFeed, 'main section > h2 + div, main [data-testid=primaryColumn] section[role=region]')
+        document.querySelector('#selector-status').value = fallback(options.selectorStatus, '[data-app-frame-nav] [aria-label="X"] svg, h1[role=heading] [href="/home"] svg')
     }, (error) => {
         // Handle errors...
     })

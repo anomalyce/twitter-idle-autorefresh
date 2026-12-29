@@ -16,8 +16,8 @@
                 refreshConditionScrollbar: 'top',
                 refreshConditionMouseMovement: false,
 
-                selectorFeed: 'main section > h2 + div',
-                selectorStatus: '[data-app-frame-nav] [aria-label="X"] svg',
+                selectorFeed: 'main section > h2 + div, main [data-testid=primaryColumn] section[role=region]',
+                selectorStatus: '[data-app-frame-nav] [aria-label="X"] svg, h1[role=heading] [href="/home"] svg',
             }
         }
 
@@ -337,6 +337,8 @@
             let outdated = [
                 'main [data-testid=primaryColumn] section[role=region]',
                 'h1[role=heading] [href="/home"] svg',
+                'main section > h2 + div',
+                '[data-app-frame-nav] [aria-label="X"] svg',
             ]
 
             for (let key of ['selectorFeed', 'selectorStatus']) {
@@ -663,6 +665,7 @@
             let shortcut = { key: '.', code: 'Period', keyCode: 190, which: 190, bubbles: true, cancelable: true }
 
             document.body.dispatchEvent(new KeyboardEvent('keydown', shortcut))
+            document.body.dispatchEvent(new KeyboardEvent('keypress', { ...shortcut, charCode: 46, keyCode: 46, which: 46 }))
             document.body.dispatchEvent(new KeyboardEvent('keyup', shortcut))
 
             addon.log(`Refreshed 'ChannelHome'.`)
