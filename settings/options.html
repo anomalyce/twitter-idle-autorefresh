@@ -633,7 +633,7 @@
                     </p>
 
                     <div>
-                        <input type="text" placeholder="main section > h2 + div" id="selector-feed">
+                        <input type="text" placeholder="main section > :is(h1, h2) + div, main [data-testid=primaryColumn] section[role=region]" id="selector-feed">
                     </div>
                 </div>
 
@@ -647,7 +647,7 @@
                     </p>
 
                     <div>
-                        <input type="text" placeholder='[data-app-frame-nav] [aria-label="X"] svg' id="selector-status">
+                        <input type="text" placeholder='a[aria-label="X"] svg, [data-app-frame-nav] [aria-label="X"] svg, h1[role=heading] [href="/home"] svg' id="selector-status">
                     </div>
                 </div>
             </fieldset>
