@@ -3,6 +3,19 @@ document.addEventListener('DOMContentLoaded', () => {
         return value !== undefined && value !== null ? value : fallback
     }
 
+    // Stored selector values from older versions are ignored by the content script;
+    // ignore them here too so the form shows what is actually in use.
+    let outdatedSelectors = [
+        'main [data-testid=primaryColumn] section[role=region]',
+        'h1[role=heading] [href="/home"] svg',
+        'main section > h2 + div',
+        '[data-app-frame-nav] [aria-label="X"] svg',
+    ]
+
+    function selector(value, fallback) {
+        return value && ! outdatedSelectors.includes(value) ? value : fallback
+    }
+
     let settings = browser.storage.sync.get(null)
 
     settings.then((options) => {
@@ -19,8 +32,8 @@ document.addEventListener('DOMContentLoaded', () => {
         document.querySelector('#refresh-condition-scrollbar').value = fallback(options.refreshConditionScrollbar, 'top')
         document.querySelector('#refresh-user-mousemovement').checked = fallback(options.refreshConditionMouseMovement, false)
 
-        document.querySelector('#selector-feed').value = fallback(options.selectorFeed, 'main section > h2 + div')
-        document.querySelector('#selector-status').value = fallback(options.selectorStatus, '[data-app-frame-nav] [aria-label="X"] svg')
+        document.querySelector('#selector-feed').value = selector(options.selectorFeed, 'main section > :is(h1, h2) + div, main [data-testid=primaryColumn] section[role=region]')
+        document.querySelector('#selector-status').value = selector(options.selectorStatus, 'a[aria-label="X"] svg, [data-app-frame-nav] [aria-label="X"] svg, h1[role=heading] [href="/home"] svg')
     }, (error) => {
         // Handle errors...
     })

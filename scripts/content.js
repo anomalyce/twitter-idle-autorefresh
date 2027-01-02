@@ -16,8 +16,8 @@
                 refreshConditionScrollbar: 'top',
                 refreshConditionMouseMovement: false,
 
-                selectorFeed: 'main section > h2 + div',
-                selectorStatus: '[data-app-frame-nav] [aria-label="X"] svg',
+                selectorFeed: 'main section > :is(h1, h2) + div, main [data-testid=primaryColumn] section[role=region]',
+                selectorStatus: 'a[aria-label="X"] svg, [data-app-frame-nav] [aria-label="X"] svg, h1[role=heading] [href="/home"] svg',
             }
         }
 
@@ -107,8 +107,10 @@
          * @return void
          */
         resetScenery() {
-            this.oldSceneryState = this.scenery
+            this.oldSceneryState = this.scenery || { channel: null, conditions: [], refresher: null }
             this.scenery = { channel: null, conditions: [], refresher: null }
+
+            return this.scenery
         }
 
         /**
@@ -337,6 +339,8 @@
             let outdated = [
                 'main [data-testid=primaryColumn] section[role=region]',
                 'h1[role=heading] [href="/home"] svg',
+                'main section > h2 + div',
+                '[data-app-frame-nav] [aria-label="X"] svg',
             ]
 
             for (let key of ['selectorFeed', 'selectorStatus']) {
@@ -660,12 +664,27 @@
         }
 
         async refresh(addon) {
-            let shortcut = { key: '.', code: 'Period', keyCode: 190, which: 190, bubbles: true, cancelable: true }
+            // X now ignores keyboard events that did not come from real user input, so the
+            // old synthetic '.' shortcut does nothing. Clicking the already-selected timeline
+            // tab runs X's own refresh handler instead.
+            let tab = document.querySelector('main [role="tab"][aria-selected="true"]')
 
-            document.body.dispatchEvent(new KeyboardEvent('keydown', shortcut))
-            document.body.dispatchEvent(new KeyboardEvent('keyup', shortcut))
+            if (tab) {
+                tab.click()
+                addon.log(`Refreshed 'ChannelHome'.`)
+                return
+            }
 
-            addon.log(`Refreshed 'ChannelHome'.`)
+            // Fallback: the Home link in the primary navigation reloads the home timeline.
+            let home = document.querySelector('nav[aria-label="Primary"] a[href="/home"]')
+
+            if (home) {
+                home.click()
+                addon.log(`Refreshed 'ChannelHome'.`)
+                return
+            }
+
+            addon.log(`Unable to find a refresh control for 'ChannelHome'.`)
         }
     }
 
