@@ -671,6 +671,7 @@
 
             if (tab) {
                 tab.click()
+                keepScrollAtTop()
                 addon.log(`Refreshed 'ChannelHome'.`)
                 return
             }
@@ -680,12 +681,57 @@
 
             if (home) {
                 home.click()
+                keepScrollAtTop()
                 addon.log(`Refreshed 'ChannelHome'.`)
                 return
             }
 
             addon.log(`Unable to find a refresh control for 'ChannelHome'.`)
         }
+    }
+
+    /**
+     * Keep the timeline at the very top while a refresh settles.
+     *
+     * X reloads the timeline through its virtualised list, and the browser's scroll
+     * anchoring can leave the page a little way (or a batch of new posts) down from
+     * 0 once the new tweets are inserted. With the scrollbar condition set to 'top'
+     * the add-on would then stay paused until the user scrolls back up, so undo that
+     * drift for a short settle period. Real user input cancels it.
+     *
+     * @return void
+     */
+    function keepScrollAtTop(duration = 5000) {
+        let cancelled = false
+        let cancel = () => { cancelled = true }
+
+        let events = ['wheel', 'touchmove', 'mousedown', 'keydown']
+        for (let type of events) {
+            window.addEventListener(type, cancel, { capture: true, passive: true })
+        }
+
+        let stop = () => {
+            for (let type of events) {
+                window.removeEventListener(type, cancel, { capture: true })
+            }
+        }
+
+        let started = Date.now()
+
+        let settle = () => {
+            if (cancelled || Date.now() - started > duration) {
+                stop()
+                return
+            }
+
+            if (window.pageYOffset !== 0) {
+                window.scrollTo(0, 0)
+            }
+
+            setTimeout(settle, 100)
+        }
+
+        settle()
     }
 
     class ChannelProfile extends Condition {
